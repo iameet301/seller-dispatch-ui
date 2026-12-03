@@ -1,16 +1,27 @@
-# React + Vite
+# Seller Dispatch Engine — Frontend (React + Vite)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A clean, minimalist SaaS dashboard built with **React 18 + Vite** for the [Seller Dispatch Engine](https://github.com/iameet301/seller-dispatch-engine) Spring Boot backend. Designed for Indian e-commerce sellers (Meesho & Flipkart) to upload shipping label PDFs, manage SKU inventory, print warehouse pick-lists, and audit stock movements.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **JWT Authentication:** Seller registration, login, protected routes, and automatic Axios Bearer token injection with `401` session handling.
+- **Dashboard & PDF Dropzone:** Live KPIs (Orders Parsed, Units Deducted, Low Stock Alerts, Active SKUs) plus drag-and-drop Meesho/Flipkart PDF upload with SHA-256 duplicate protection feedback.
+- **Inventory Management:** Full SKU CRUD, search, Low-Stock Only filter, manual **+ Restock**, **Customer/RTO Return**, and soft-delete archiving.
+- **Printable Warehouse Pick-Lists:** Aggregated units-to-pack per batch with interactive packing checkboxes and print-optimized CSS (`@media print`).
+- **Immutable Stock Ledger:** Paginated, SKU-filterable audit trail for every `RESTOCK`, `DISPATCH`, and `CUSTOMER_RETURN`.
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Frontend:** React, Vite, React Router, Axios, Lucide Icons, Custom CSS
+- **Backend API:** Spring Boot 4.2, Java 21, MySQL 8.0, Apache PDFBox 3.0.8 ([Backend Repo](https://github.com/iameet301/seller-dispatch-engine))
 
-## Expanding the Oxlint configuration
+## Local Setup
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+1. **Start the Spring Boot backend** on `http://localhost:8080`.
+2. **Install dependencies & run the frontend:**
+   ```bash
+   git clone [https://github.com/iameet301/seller-dispatch-ui.git](https://github.com/iameet301/seller-dispatch-ui.git)
+   cd seller-dispatch-ui
+   npm install
+   npm run dev
+   
