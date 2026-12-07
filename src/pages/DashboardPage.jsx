@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { UploadCloud, ShieldCheck, AlertTriangle, CheckCircle2, X } from 'lucide-react';
+import { UploadCloud, ShieldCheck, AlertTriangle, CheckCircle2, Printer, X } from 'lucide-react';
 import api, { getApiError } from '../api/client';
 import DashboardCharts from '../components/DashboardCharts';
+import { downloadThermalPdf } from '../utils/downloadThermalPdf';
 
 const STATUS_BADGE = {
   COMPLETED: 'badge badge-green',
@@ -18,6 +19,7 @@ export default function DashboardPage() {
   const [marketplace, setMarketplace] = useState('AUTO');
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [downloadingBatchId, setDownloadingBatchId] = useState(null);
   const [uploadResult, setUploadResult] = useState(null);
   const [error, setError] = useState('');
 
@@ -70,6 +72,18 @@ export default function DashboardPage() {
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleDownloadThermal = async (batchId, fileName) => {
+    setError('');
+    setDownloadingBatchId(batchId);
+    try {
+      await downloadThermalPdf(batchId, fileName);
+    } catch (err) {
+      setError(err.message || 'Failed to download 4x6 thermal label PDF.');
+    } finally {
+      setDownloadingBatchId(null);
     }
   };
 
@@ -186,7 +200,7 @@ export default function DashboardPage() {
             className={`banner ${uploadResult.status === 'COMPLETED' ? 'banner-success' : 'banner-warn'}`}
             style={{ marginTop: 16, flexDirection: 'column', alignItems: 'stretch' }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
                 <CheckCircle2 size={18} />
                 <span>
@@ -194,9 +208,21 @@ export default function DashboardPage() {
                   {uploadResult.totalUnitsDeducted} units deducted across {uploadResult.totalPages} pages
                 </span>
               </div>
-              <button onClick={() => setUploadResult(null)} style={{ background: 'none', border: 'none', color: 'inherit' }}>
-                <X size={16} />
-              </button>
+
+              <div className="action-row">
+                <button
+                  type="button"
+                  className="btn-sm btn-sm-indigo"
+                  disabled={downloadingBatchId === uploadResult.batchId}
+                  onClick={() => handleDownloadThermal(uploadResult.batchId, uploadResult.fileName)}
+                >
+                  <Printer size={14} />
+                  {downloadingBatchId === uploadResult.batchId ? 'Exporting...' : 'Download 4×6 Labels'}
+                </button>
+                <button onClick={() => setUploadResult(null)} style={{ background: 'none', border: 'none', color: 'inherit' }}>
+                  <X size={16} />
+                </button>
+              </div>
             </div>
 
             {uploadResult.lowStockAlerts?.length > 0 && (
@@ -234,12 +260,13 @@ export default function DashboardPage() {
                 <th>Units Deducted</th>
                 <th>Status</th>
                 <th>Uploaded</th>
+                <th>Thermal Export</th>
               </tr>
             </thead>
             <tbody>
               {batches.length === 0 ? (
                 <tr>
-                  <td colSpan="7" style={{ textAlign: 'center', padding: 28, color: 'var(--text-muted)' }}>
+                  <td colSpan="8" style={{ textAlign: 'center', padding: 28, color: 'var(--text-muted)' }}>
                     No label batches uploaded yet. Drop a Meesho or Flipkart PDF above to get started.
                   </td>
                 </tr>
@@ -254,6 +281,17 @@ export default function DashboardPage() {
                     <td><span className={STATUS_BADGE[b.status] || 'badge'}>{b.status}</span></td>
                     <td style={{ color: 'var(--text-muted)', fontSize: 13 }}>
                       {b.uploadedAt ? new Date(b.uploadedAt).toLocaleString() : '—'}
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="btn-sm btn-sm-indigo"
+                        disabled={downloadingBatchId === b.batchId}
+                        onClick={() => handleDownloadThermal(b.batchId, b.fileName)}
+                      >
+                        <Printer size={13} />
+                        {downloadingBatchId === b.batchId ? 'Exporting...' : '4×6 Labels'}
+                      </button>
                     </td>
                   </tr>
                 ))
