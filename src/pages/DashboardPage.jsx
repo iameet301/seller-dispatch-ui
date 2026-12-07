@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { UploadCloud, ShieldCheck, AlertTriangle, CheckCircle2, X } from 'lucide-react';
 import api, { getApiError } from '../api/client';
+import DashboardCharts from '../components/DashboardCharts';
 
 const STATUS_BADGE = {
   COMPLETED: 'badge badge-green',
@@ -114,6 +115,9 @@ export default function DashboardPage() {
           <div className="kpi-value">{loading ? '—' : analytics?.activeSkuCount ?? 0}</div>
         </div>
       </section>
+
+      {/* Visual Analytics Charts */}
+      {!loading && <DashboardCharts analytics={analytics} />}
 
       {/* Center Drag & Drop PDF Uploader */}
       <section className="card">
